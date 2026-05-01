@@ -564,7 +564,7 @@
     <div id="responseArea" style="display:none; text-align:center;">
       <div class="cue-indicator" id="cueIndicator"></div>
       <div class="response-grid" id="responseGrid"></div>
-      <div class="response-hint" id="responseHint">输入字母后自动跳转下一格 · 按 Backspace 返回修改</div>
+      <div class="response-hint" id="responseHint">只填记得的字母即可，不必填满 · 输入后自动跳格 · Backspace 回退</div>
     </div>
 
     <!-- Feedback -->
@@ -1092,7 +1092,7 @@
           }
           if (e.key === 'Enter') {
             e.preventDefault();
-            if (allFilled(t)) submitResponse(t);
+            if (anyFilled()) submitResponse(t);
           }
           if (e.key === 'ArrowRight') {
             e.preventDefault();
@@ -1138,13 +1138,13 @@
     return responseGrid.querySelectorAll('input:not([disabled])');
   }
 
-  function allFilled(t) {
+  function anyFilled() {
     const inputs = getAllInputs();
-    return Array.from(inputs).every(inp => inp.value.trim().length === 1);
+    return Array.from(inputs).some(inp => inp.value.trim().length === 1);
   }
 
   function updateSubmitState(t) {
-    submitBtn.disabled = !allFilled(t);
+    submitBtn.disabled = !anyFilled();
   }
 
   function showPartialResponse(t) {
