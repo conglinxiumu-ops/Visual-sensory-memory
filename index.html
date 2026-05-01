@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>感觉记忆实验 · 局部报告法 · 心理学实验</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #FAFAF7;
+    --paper:     #FFFFFF;
+    --ink:       #0A0A0A;
+    --ink-soft:  #4A4A4A;
+    --ink-faint: #9E9E9E;
+    --accent:    #2563EB;
+    --error:     #DC2626;
+    --success:   #16A34A;
+    --rule:      #E5E5E5;
+    --rule-soft: #F0F0EB;
+    --cue-glow:  #DBEAFE;
+    --font-display: 'Inter', 'Noto Sans SC', sans-serif;
+    --font-body:    'Inter', 'Noto Sans SC', system-ui, sans-serif;
+    --font-mono:    'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  html, body {
+    width: 100%; min-height: 100vh; overflow-x: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    display: none; width: 100%; min-height: 100vh;
+    animation: pageIn 0.45s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .page.active { display: block; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .corner-mark {
+    position: fixed; top: 24px; left: 28px;
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-soft); z-index: 50; user-select: none;
+  }
+  .corner-mark-right {
+    position: fixed; top: 24px; right: 28px;
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-soft); z-index: 50;
+  }
+
+  .sound-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 10px; background: transparent;
+    border: 1px solid var(--ink); color: var(--ink);
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.2em; cursor: pointer;
+    transition: background 0.15s, color 0.15s, opacity 0.2s;
+  }
+  .sound-toggle:hover { background: var(--ink); color: var(--paper); }
+  .sound-toggle.muted { opacity: 0.55; }
+  .sound-wave {
+    display: inline-flex; align-items: center; gap: 2px;
+    width: 14px; height: 12px; justify-content: center;
+  }
+  .sound-wave span {
+    display: block; width: 2px; background: currentColor;
+    border-radius: 1px; animation: wave 1.2s ease-in-out infinite;
+  }
+  .sound-wave span:nth-child(1) { height: 4px; }
+  .sound-wave span:nth-child(2) { height: 9px; animation-delay: 0.2s; }
+  .sound-wave span:nth-child(3) { height: 6px; animation-delay: 0.4s; }
+  @keyframes wave { 0%,100% { transform: scaleY(0.5); } 50% { transform: scaleY(1.0); } }
+  .sound-toggle.muted .sound-wave span { animation: none !important; height: 5px !important; opacity: 0.6; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 28px; background: var(--ink); color: var(--paper);
+    font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid var(--ink); cursor: pointer;
+    transition: transform 0.12s, background 0.2s;
+  }
+  .btn:hover { background: var(--accent); border-color: var(--accent); }
+  .btn:active { transform: scale(0.98); }
+  .btn-arrow::after { content: '→'; font-size: 16px; }
+  .btn-secondary {
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+  .btn-secondary:hover { background: var(--rule-soft); border-color: var(--ink); color: var(--ink); }
+
+  /* Welcome */
+  .welcome-wrap { max-width: 1100px; margin: 0 auto; padding: 80px 60px; }
+  .hero-title {
+    font-family: var(--font-display); font-weight: 300;
+    font-size: clamp(56px, 9vw, 120px); line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .welcome-form {
+    background: var(--paper); padding: 36px;
+    border: 1px solid var(--rule); margin-top: 40px; max-width: 520px;
+  }
+  .form-eyebrow {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.3em; color: var(--ink-faint); margin-bottom: 8px;
+  }
+  .field-group { margin-bottom: 18px; }
+  .field-label {
+    display: block; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 6px;
+  }
+  .field-input, .field-select {
+    width: 100%; padding: 12px 14px; background: var(--bg);
+    border: 1px solid var(--rule); font-family: var(--font-body);
+    font-size: 16px; color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  .field-input:focus, .field-select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .field-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'><path d='M0 0l5 6 5-6z' fill='%239E9E9E'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; background-size: 10px; padding-right: 36px; }
+  .field-error { font-family: var(--font-mono); font-size: 11px; color: var(--error); margin-top: 6px; min-height: 16px; }
+  .demo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Instructions */
+  .instr-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    margin: 40px 0;
+  }
+  .instr-card {
+    background: var(--paper); border: 1px solid var(--rule);
+    padding: 28px 24px;
+  }
+  .instr-card-num {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.3em; color: var(--ink-faint); margin-bottom: 12px;
+  }
+  .instr-card h3 {
+    font-family: var(--font-display); font-size: 20px;
+    font-weight: 500; margin-bottom: 10px; letter-spacing: -0.02em;
+  }
+  .instr-card p { color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
+  .cue-demo { display: flex; gap: 8px; margin-top: 12px; }
+  .cue-chip {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 10px; border: 1px solid var(--rule);
+    color: var(--ink-soft);
+  }
+  .cue-chip.high { border-color: var(--accent); color: var(--accent); }
+  .cue-chip.mid  { border-color: var(--ink-soft); }
+  .cue-chip.low  { border-color: var(--ink-faint); color: var(--ink-faint); }
+
+  /* Task page */
+  #task-page.active {
+    display: grid; grid-template-rows: auto 1fr auto;
+    height: 100vh; height: 100dvh;
+    max-height: 100vh; max-height: 100dvh;
+    overflow: hidden;
+  }
+  .task-hud {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--rule); background: var(--paper);
+  }
+  .hud-cell {
+    padding: 16px 20px; border-right: 1px solid var(--rule);
+    position: relative;
+  }
+  .hud-cell:last-child { border-right: none; }
+  .hud-label {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.3em; color: var(--ink-faint);
+    margin-bottom: 4px; text-transform: uppercase;
+  }
+  .hud-value { font-family: var(--font-display); font-size: 26px; line-height: 1; letter-spacing: -0.02em; }
+  .hud-progress {
+    position: absolute; bottom: 0; left: 0; height: 3px;
+    background: var(--accent); transition: width 0.4s;
+  }
+
+  .task-stage {
+    position: relative; display: flex;
+    align-items: center; justify-content: center;
+    overflow: hidden; padding: 24px;
+  }
+
+  /* Fixation */
+  .fixation-cross {
+    font-family: var(--font-display); font-size: 48px;
+    color: var(--ink); opacity: 0.6;
+    user-select: none; pointer-events: none;
+  }
+
+  /* Stimulus grid */
+  .stimulus-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 72px);
+    grid-template-rows: repeat(3, 72px);
+    gap: 10px;
+  }
+  .stimulus-cell {
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 32px; font-weight: 600;
+    background: var(--paper); border: 2px solid var(--ink);
+    color: var(--ink); user-select: none;
+    letter-spacing: 0.04em;
+  }
+
+  /* Response grid */
+  .response-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 72px);
+    grid-template-rows: repeat(3, 72px);
+    gap: 10px;
+  }
+  .resp-cell {
+    position: relative; width: 72px; height: 72px;
+  }
+  .resp-cell input {
+    width: 100%; height: 100%;
+    text-align: center;
+    font-family: var(--font-mono); font-size: 32px; font-weight: 600;
+    border: 2px solid var(--rule);
+    background: var(--paper); color: var(--ink);
+    caret-color: var(--accent);
+    text-transform: uppercase;
+    ime-mode: disabled;
+  }
+  .resp-cell input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--cue-glow);
+  }
+  .resp-cell.row-cued input {
+    border-color: var(--accent);
+    background: #F8FAFF;
+  }
+  .resp-cell.row-dimmed input {
+    border-color: var(--rule-soft);
+    background: var(--bg);
+    color: var(--ink-faint);
+  }
+  .resp-cell input.correct { border-color: var(--success); background: #F0FDF4; color: var(--success); }
+  .resp-cell input.wrong   { border-color: var(--error); background: #FEF2F2; color: var(--error); }
+  .resp-cell input.missed  { border-color: #FCA5A5; background: #FFF5F5; }
+
+  .cue-indicator {
+    text-align: center; margin-bottom: 16px;
+    font-family: var(--font-display); font-size: 16px;
+    color: var(--ink-soft);
+  }
+  .cue-indicator strong { color: var(--accent); font-weight: 600; }
+
+  .response-hint {
+    text-align: center; margin-top: 14px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--ink-faint); letter-spacing: 0.1em;
+  }
+
+  /* Feedback overlay */
+  .feedback-banner {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display); font-size: 28px;
+    font-weight: 500; letter-spacing: -0.02em;
+    pointer-events: none; z-index: 10;
+    animation: fbIn 0.3s ease-out both;
+  }
+  .feedback-banner.good { color: var(--success); }
+  .feedback-banner.ok   { color: var(--ink-soft); }
+  .feedback-banner.low  { color: var(--error); }
+  @keyframes fbIn {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .stage-dimmed { opacity: 0.3; pointer-events: none; }
+
+  .mobile-stats { display: none; }
+
+  /* Submit area */
+  .task-actions {
+    background: var(--paper); border-top: 1px solid var(--rule);
+    padding: 16px 32px; display: flex; gap: 14px;
+    justify-content: center; align-items: center;
+  }
+  .submit-btn {
+    padding: 14px 36px; font-family: var(--font-display); font-size: 18px;
+    border: 2px solid var(--accent); cursor: pointer;
+    background: var(--accent); color: #fff;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:active { transform: scale(0.97); }
+  .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  .task-status {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--ink-faint); letter-spacing: 0.1em;
+  }
+
+  /* Break / Results */
+  .break-wrap, .results-wrap { max-width: 1100px; margin: 0 auto; padding: 80px 60px; }
+  .results-title {
+    font-family: var(--font-display); font-style: italic; font-weight: 300;
+    font-size: clamp(48px, 7vw, 96px); line-height: 1;
+    letter-spacing: -0.03em; margin: 30px 0 12px;
+  }
+
+  /* Results chart */
+  .results-chart {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 12px; margin: 40px 0;
+  }
+  .chart-bar-group { text-align: center; }
+  .chart-bar-wrap {
+    height: 180px; display: flex; align-items: flex-end;
+    justify-content: center; margin-bottom: 8px;
+  }
+  .chart-bar {
+    width: 48px; background: var(--accent);
+    min-height: 4px; transition: height 0.6s cubic-bezier(.2,.7,.2,1);
+  }
+  .chart-bar.whole { background: var(--ink-faint); }
+  .chart-label { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); letter-spacing: 0.1em; }
+  .chart-value { font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+
+  .summary-table {
+    width: 100%; border-collapse: collapse; margin: 30px 0;
+  }
+  .summary-table th, .summary-table td {
+    padding: 12px 16px; text-align: center;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .summary-table th {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.2em; color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  .summary-table td { font-family: var(--font-display); font-size: 22px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 960px) {
+    .welcome-wrap, .break-wrap, .results-wrap { padding: 60px 28px; }
+    .instr-grid { grid-template-columns: 1fr; }
+    .task-hud { grid-template-columns: repeat(2, 1fr); }
+    .hud-cell { border-bottom: 1px solid var(--rule); }
+    .results-chart { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .corner-mark { top: 10px; left: 12px; font-size: 9px; }
+    .corner-mark-right { top: 10px; right: 12px; gap: 0; }
+    .corner-mark-right > span:first-child { display: none; }
+    .sound-toggle { padding: 4px 8px; font-size: 9px; }
+
+    .welcome-wrap, .break-wrap, .results-wrap { padding: 48px 16px 32px; }
+    .hero-title { font-size: 42px !important; }
+    .welcome-form { padding: 22px 16px; }
+    .demo-row { grid-template-columns: 1fr; }
+
+    .task-hud { grid-template-columns: 1fr 1fr; }
+    .hud-cell:nth-child(1) { display: none; }
+    .hud-cell { padding: 10px 12px; }
+    .hud-value { font-size: 20px; }
+    .hud-label { font-size: 8.5px; }
+    .task-stage { padding: 12px; }
+
+    .stimulus-grid, .response-grid {
+      grid-template-columns: repeat(4, 56px);
+      grid-template-rows: repeat(3, 56px);
+      gap: 6px;
+    }
+    .stimulus-cell { font-size: 24px; }
+    .resp-cell { width: 56px; height: 56px; }
+    .resp-cell input { font-size: 24px; }
+    .feedback-banner { font-size: 22px; }
+
+    .task-actions { padding: 12px 14px; gap: 8px; flex-wrap: wrap; }
+    .submit-btn { padding: 12px 24px; font-size: 16px; }
+
+    .results-title { font-size: 40px !important; }
+    .results-chart { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chart-bar { width: 32px; }
+    .chart-bar-wrap { height: 120px; }
+    .chart-value { font-size: 16px; }
+    .summary-table td { font-size: 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .stimulus-grid, .response-grid {
+      grid-template-columns: repeat(4, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 5px;
+    }
+    .stimulus-cell { font-size: 20px; border-width: 1.5px; }
+    .resp-cell { width: 46px; height: 46px; }
+    .resp-cell input { font-size: 20px; border-width: 1.5px; }
+  }
+
+  ::selection { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="corner-mark">SPERLING · 局部报告法</div>
+<div class="corner-mark-right">
+  <span>MEMORY RESEARCH</span>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-label="切换音效" title="切换音效（M 键）">
+    <span class="sound-wave"><span></span><span></span><span></span></span>
+    <span class="sound-state">ON</span>
+  </button>
+</div>
+
+
+<!-- ============ WELCOME ============ -->
+<section class="page active" id="welcome-page">
+  <div class="welcome-wrap">
+    <h1 class="hero-title">感觉记忆.<br/><em>局部报告法</em></h1>
+    <p style="margin-top:24px; max-width:540px; color:var(--ink-soft); line-height:1.7;">
+      在这个实验中，屏幕上会短暂闪现一组字母，随后播放提示音告诉您需要报告哪一行。
+      请集中注意力，用键盘或触屏输入您看到的字母。
+    </p>
+
+    <div class="welcome-form">
+      <div class="form-eyebrow">PARTICIPANT REGISTRATION</div>
+      <h2 style="font-family:var(--font-display); font-size:24px; margin-bottom:24px; font-weight:500;">被试信息登记</h2>
+
+      <div class="field-group">
+        <label class="field-label" for="participantInput">被试编号 *</label>
+        <input type="text" id="participantInput" class="field-input" placeholder="例如 P001" maxlength="40" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div style="border-top:1px solid var(--rule); margin:20px 0; padding-top:20px;">
+        <div class="form-eyebrow" style="margin-bottom:16px;">DEMOGRAPHICS · 人口学信息（选填）</div>
+        <div class="demo-row">
+          <div class="field-group">
+            <label class="field-label" for="ageInput">年龄</label>
+            <input type="number" id="ageInput" class="field-input" placeholder="18" min="1" max="120" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="genderSelect">性别</label>
+            <select id="genderSelect" class="field-select">
+              <option value="">请选择</option>
+              <option value="male">男</option>
+              <option value="female">女</option>
+              <option value="other">其他</option>
+              <option value="prefer_not">不愿透露</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="eduSelect">受教育程度</label>
+          <select id="eduSelect" class="field-select">
+            <option value="">请选择</option>
+            <option value="primary">小学及以下</option>
+            <option value="junior">初中</option>
+            <option value="senior">高中</option>
+            <option value="vocational">中专/技校</option>
+            <option value="associate">大专</option>
+            <option value="bachelor">本科</option>
+            <option value="master">硕士</option>
+            <option value="doctor">博士</option>
+            <option value="other_edu">其他</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-error" id="idError"></div>
+      <button class="btn btn-arrow" id="toInstructionsBtn" style="margin-top:20px; width:100%;">
+        Begin · 继续
+      </button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ INSTRUCTIONS ============ -->
+<section class="page" id="instructions-page">
+  <div class="welcome-wrap">
+    <h1 class="hero-title" style="font-style:italic;">How it works.</h1>
+    <p style="margin:20px 0 36px; color:var(--ink-soft);">请仔细阅读以下说明，理解后再开始实验。</p>
+
+    <div class="instr-grid">
+      <div class="instr-card">
+        <div class="instr-card-num">STEP 01</div>
+        <h3>注视屏幕中央</h3>
+        <p>每个试次开始前，屏幕中央会出现 "+" 注视点。请保持眼睛注视此处，字母将在同一位置闪现。</p>
+      </div>
+      <div class="instr-card">
+        <div class="instr-card-num">STEP 02</div>
+        <h3>字母瞬间闪现</h3>
+        <p>一个 3 行 × 4 列的字母矩阵会<strong>非常短暂</strong>地出现（仅 50 毫秒）。请尽量记住所有字母的位置。</p>
+      </div>
+      <div class="instr-card">
+        <div class="instr-card-num">STEP 03</div>
+        <h3>根据提示音报告</h3>
+        <p>字母消失后，您会听到一个提示音。根据音高，报告对应行的字母：</p>
+        <div class="cue-demo">
+          <span class="cue-chip high">高音 → 第一行</span>
+          <span class="cue-chip mid">中音 → 第二行</span>
+          <span class="cue-chip low">低音 → 第三行</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--paper); border:1px solid var(--rule); padding:22px 28px; margin-bottom:40px;">
+      <p style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.3em; color:var(--ink-faint); margin-bottom:8px;">IMPORTANT</p>
+      <p style="color:var(--ink-soft); line-height:1.7; font-size:14px;">
+        提示音可能在字母消失<strong>立即响起</strong>，也可能<strong>延迟数百毫秒</strong>后才响起。
+        这是实验的关键操纵——请尽最大努力报告提示音对应行的字母。每个位置输入一个英文字母即可。
+      </p>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="btn btn-arrow" id="toTaskBtn">Start Experiment · 开始实验</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ TASK ============ -->
+<section class="page" id="task-page">
+  <div class="task-hud">
+    <div class="hud-cell">
+      <div class="hud-label">Participant</div>
+      <div class="hud-value" id="hudPid" style="font-size:14px;">—</div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-label">Trial</div>
+      <div class="hud-value"><span id="hudTrial">1</span><span style="color:var(--ink-faint);"> / <span id="hudTotal">0</span></span></div>
+      <div class="hud-progress" id="hudProgress" style="width:0%"></div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-label">Block</div>
+      <div class="hud-value"><span id="hudBlock">练习</span></div>
+    </div>
+    <div class="hud-cell">
+      <div class="hud-label">Accuracy</div>
+      <div class="hud-value" id="hudScore">—</div>
+    </div>
+  </div>
+
+  <div class="task-stage" id="taskStage">
+    <div class="mobile-stats" aria-hidden="true"></div>
+
+    <!-- Fixation -->
+    <div class="fixation-cross" id="fixationEl" style="display:none;">+</div>
+
+    <!-- Stimulus display -->
+    <div class="stimulus-grid" id="stimulusGrid" style="display:none;"></div>
+
+    <!-- Response area -->
+    <div id="responseArea" style="display:none; text-align:center;">
+      <div class="cue-indicator" id="cueIndicator"></div>
+      <div class="response-grid" id="responseGrid"></div>
+      <div class="response-hint" id="responseHint">输入字母后自动跳转下一格 · 按 Backspace 返回修改</div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="feedback-banner" id="feedbackBanner" style="display:none;"></div>
+  </div>
+
+  <div class="task-actions">
+    <span class="task-status" id="taskStatus">准备开始…</span>
+    <button class="submit-btn" id="submitBtn" style="display:none;">确认提交</button>
+  </div>
+</section>
+
+
+<!-- ============ BREAK ============ -->
+<section class="page" id="break-page">
+  <div class="break-wrap" style="text-align:center; padding-top:120px;">
+    <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.3em; color:var(--ink-soft);">— BREAK · 休息 —</div>
+    <h2 class="results-title">Take a breath.</h2>
+    <p style="max-width:480px; margin:30px auto 20px; color:var(--ink-soft); line-height:1.7;" id="breakMsg">您已完成当前阶段。请稍作休息，准备好后继续。</p>
+    <div id="breakStats" style="margin-bottom:24px; font-family:var(--font-mono); font-size:13px; color:var(--ink-faint);"></div>
+    <button class="btn btn-arrow" id="toNextBlockBtn">Continue · 继续</button>
+  </div>
+</section>
+
+
+<!-- ============ PRACTICE DONE ============ -->
+<section class="page" id="practice-done-page">
+  <div class="break-wrap" style="text-align:center; padding-top:100px;">
+    <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.3em; color:var(--ink-soft);">— PRACTICE COMPLETE · 练习结束 —</div>
+    <h2 class="results-title">准备好了吗.</h2>
+    <p style="max-width:520px; margin:30px auto 20px; color:var(--ink-soft); line-height:1.7;">
+      练习阶段已结束。正式实验的字母呈现时间将缩短为 <strong>50 毫秒</strong>，
+      难度会明显提高。请保持专注。
+    </p>
+    <div id="practiceStats" style="margin-bottom:24px; font-family:var(--font-mono); font-size:13px; color:var(--ink-faint);"></div>
+    <div style="display:flex; gap:14px; justify-content:center;">
+      <button class="btn btn-secondary" id="redoPracticeBtn">重复练习</button>
+      <button class="btn btn-arrow" id="toFormalBtn">开始正式实验</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ RESULTS ============ -->
+<section class="page" id="results-page">
+  <div class="results-wrap">
+    <h1 class="results-title">Well done.</h1>
+    <p style="color:var(--ink-soft);">实验结束 · 数据汇总</p>
+
+    <!-- Overall -->
+    <div style="margin-top:36px; padding:32px; background:var(--ink); color:var(--paper);">
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.3em; color:rgba(255,255,255,0.5); margin-bottom:10px;">OVERALL ACCURACY</div>
+      <div style="display:flex; align-items:baseline; gap:16px;">
+        <span style="font-family:var(--font-display); font-size:80px; line-height:1; font-style:italic; color:#fff;" id="finalOverall">—</span>
+        <span style="font-family:var(--font-mono); font-size:14px; color:rgba(255,255,255,0.5);">局部报告平均正确率</span>
+      </div>
+    </div>
+
+    <!-- Delay chart -->
+    <h3 style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.3em; color:var(--ink-faint); margin-top:48px; text-transform:uppercase;">Partial Report · 各延迟条件正确率</h3>
+    <div class="results-chart" id="resultsChart"></div>
+
+    <!-- Whole report -->
+    <div style="margin:20px 0; padding:20px 24px; background:var(--rule-soft); border-left:3px solid var(--ink-faint);">
+      <span style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.2em; color:var(--ink-faint);">WHOLE REPORT BASELINE</span>
+      <span style="font-family:var(--font-display); font-size:32px; margin-left:16px;" id="wholeReportAcc">—</span>
+    </div>
+
+    <!-- Summary table -->
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>条件</th><th>延迟</th><th>试次</th><th>平均正确数</th><th>正确率</th><th>平均反应时</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+
+    <div style="margin-top:48px; display:flex; gap:14px; justify-content:flex-end;">
+      <button class="btn btn-secondary" id="restartBtn">Restart</button>
+      <button class="btn btn-arrow" id="exportBtn">Export Data · 导出 CSV</button>
+    </div>
+  </div>
+</section>
+
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================
+     CONFIG
+     ===================================================== */
+  const CONFIG = {
+    MATRIX_ROWS: 3,
+    MATRIX_COLS: 4,
+    STIMULUS_DURATION_MS: 50,
+    PRACTICE_STIMULUS_MS: 120,
+    CUE_DELAYS: [0, 150, 300, 500, 1000],
+    TRIALS_PER_DELAY: 20,
+    WHOLE_REPORT_TRIALS: 20,
+    PRACTICE_TRIALS: 10,
+    FIXATION_MS: 500,
+    CUE_TONE_MS: 200,
+    FEEDBACK_MS: 1500,
+    ITI_MS: 800,
+    CONSONANTS: 'BCDFGHJKLMNPQRSTVWXYZ'.split(''),
+
+    HIGH_TONE_FREQ: 880,
+    MED_TONE_FREQ: 440,
+    LOW_TONE_FREQ: 220,
+
+    COLLECTOR_URL: '',
+    COLLECTOR_PROJECT_ID: '',
+    PROJECT_NAME: '',
+    PARADIGM: 'SperlingPartialReport',
+    PARTICIPANT_ID_TYPE: 'id',
+  };
+
+  /* =====================================================
+     STATE
+     ===================================================== */
+  const state = {
+    participantId: '',
+    demographics: { age: '', gender: '', education: '' },
+    trials: [],
+    events: [],
+    currentIdx: 0,
+    block: 0,
+    blockLabel: '',
+    isPractice: false,
+    expStartTs: 0,
+    trialStartTs: 0,
+    stimulusOnsetTs: 0,
+    locked: false,
+    totalPartialTrials: 0,
+    totalWholeTrials: 0,
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  /* =====================================================
+     AUDIO
+     ===================================================== */
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch (e) { return null; }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, duration) {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.2, t + 0.02);
+    g.gain.setValueAtTime(0.2, t + duration / 1000 - 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t + duration / 1000);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + duration / 1000 + 0.01);
+  }
+
+  function playCueTone(rowIndex) {
+    const freqs = [CONFIG.HIGH_TONE_FREQ, CONFIG.MED_TONE_FREQ, CONFIG.LOW_TONE_FREQ];
+    playTone(freqs[rowIndex], CONFIG.CUE_TONE_MS);
+  }
+
+  function playCorrect() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [523.25, 659.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator(); osc.type = 'sine';
+      osc.frequency.value = freq;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t + i * 0.06);
+      g.gain.linearRampToValueAtTime(0.14, t + i * 0.06 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.16);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t + i * 0.06); osc.stop(t + i * 0.06 + 0.18);
+    });
+  }
+
+  function playWrong() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator(); osc.type = 'triangle';
+    osc.frequency.setValueAtTime(280, t);
+    osc.frequency.exponentialRampToValueAtTime(140, t + 0.2);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.28);
+  }
+
+  function playLevelUp() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const osc = ctx.createOscillator(); osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t + i * 0.1);
+      g.gain.linearRampToValueAtTime(0.13, t + i * 0.1 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.35);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t + i * 0.1); osc.stop(t + i * 0.1 + 0.4);
+    });
+  }
+
+  function setSoundEnabled(on) {
+    soundEnabled = on;
+    const btn = $('#soundToggle');
+    btn.classList.toggle('muted', !on);
+    btn.querySelector('.sound-state').textContent = on ? 'ON' : 'OFF';
+    if (on) ensureAudio();
+  }
+  $('#soundToggle').addEventListener('click', () => setSoundEnabled(!soundEnabled));
+
+  /* =====================================================
+     RANDOMIZATION
+     ===================================================== */
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function pickN(arr, n) {
+    const pool = [...arr];
+    shuffle(pool);
+    return pool.slice(0, n);
+  }
+
+  /* =====================================================
+     TRIAL GENERATION
+     ===================================================== */
+  function generateTrials() {
+    const allTrials = [];
+
+    // Practice: shorter, slower display
+    for (let i = 0; i < CONFIG.PRACTICE_TRIALS; i++) {
+      const delay = CONFIG.CUE_DELAYS[i % CONFIG.CUE_DELAYS.length];
+      const row = i % 3;
+      allTrials.push({
+        condition: 'partial',
+        delayMs: delay,
+        cuedRow: row,
+        letters: pickN(CONFIG.CONSONANTS, 12),
+        isPractice: true,
+      });
+    }
+    shuffle(allTrials); // shuffle practice too
+
+    // Partial report: balanced delays × rows
+    const partialTrials = [];
+    CONFIG.CUE_DELAYS.forEach(delay => {
+      for (let i = 0; i < CONFIG.TRIALS_PER_DELAY; i++) {
+        partialTrials.push({
+          condition: 'partial',
+          delayMs: delay,
+          cuedRow: i % 3,
+          letters: pickN(CONFIG.CONSONANTS, 12),
+          isPractice: false,
+        });
+      }
+    });
+    shuffle(partialTrials);
+    allTrials.push(...partialTrials);
+
+    // Whole report
+    for (let i = 0; i < CONFIG.WHOLE_REPORT_TRIALS; i++) {
+      allTrials.push({
+        condition: 'whole',
+        delayMs: 0,
+        cuedRow: -1,
+        letters: pickN(CONFIG.CONSONANTS, 12),
+        isPractice: false,
+      });
+    }
+    // Don't shuffle whole report in — keep sequential block
+
+    state.totalPartialTrials = CONFIG.CUE_DELAYS.length * CONFIG.TRIALS_PER_DELAY;
+    state.totalWholeTrials = CONFIG.WHOLE_REPORT_TRIALS;
+
+    return allTrials;
+  }
+
+  /* =====================================================
+     PAGE 1 → 2
+     ===================================================== */
+  $('#toInstructionsBtn').addEventListener('click', () => {
+    const v = $('#participantInput').value.trim();
+    if (!v) {
+      $('#idError').textContent = '请输入被试编号';
+      $('#participantInput').focus();
+      return;
+    }
+    if (v.length > 40) { $('#idError').textContent = '编号过长（最多 40 字符）'; return; }
+    $('#idError').textContent = '';
+
+    state.participantId = v;
+    state.demographics.age = $('#ageInput').value.trim();
+    state.demographics.gender = $('#genderSelect').value;
+    state.demographics.education = $('#eduSelect').value;
+
+    showPage('instructions-page');
+  });
+  $('#participantInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('#toInstructionsBtn').click();
+  });
+
+  /* =====================================================
+     PAGE 2 → TASK
+     ===================================================== */
+  $('#toTaskBtn').addEventListener('click', startExperiment);
+
+  function startExperiment() {
+    state.trials = generateTrials();
+    state.events = [];
+    state.currentIdx = 0;
+    state.block = 1;
+    state.blockLabel = '练习';
+    state.isPractice = true;
+    state.expStartTs = Date.now();
+    state.locked = false;
+
+    $('#hudPid').textContent = state.participantId;
+    $('#hudTotal').textContent = state.trials.length;
+    $('#hudBlock').textContent = '练习';
+    $('#hudScore').textContent = '—';
+
+    showPage('task-page');
+    runTrial();
+  }
+
+  /* =====================================================
+     TRIAL LIFECYCLE
+     ===================================================== */
+  const taskStage    = $('#taskStage');
+  const fixationEl   = $('#fixationEl');
+  const stimulusGrid = $('#stimulusGrid');
+  const responseArea = $('#responseArea');
+  const responseGrid = $('#responseGrid');
+  const cueIndicator = $('#cueIndicator');
+  const feedbackBanner = $('#feedbackBanner');
+  const submitBtn    = $('#submitBtn');
+  const taskStatus   = $('#taskStatus');
+  const responseHint = $('#responseHint');
+
+  function clearStage() {
+    fixationEl.style.display = 'none';
+    stimulusGrid.style.display = 'none';
+    stimulusGrid.innerHTML = '';
+    responseArea.style.display = 'none';
+    responseGrid.innerHTML = '';
+    feedbackBanner.style.display = 'none';
+    feedbackBanner.className = 'feedback-banner';
+    submitBtn.style.display = 'none';
+    submitBtn.disabled = true;
+    taskStatus.textContent = '';
+    responseHint.style.display = 'none';
+    taskStage.classList.remove('stage-dimmed');
+  }
+
+  function runTrial() {
+    if (state.currentIdx >= state.trials.length) {
+      finishExperiment();
+      return;
+    }
+
+    clearStage();
+    state.trialStartTs = Date.now();
+    state.locked = false;
+
+    const t = state.trials[state.currentIdx];
+    const trialNo = state.currentIdx + 1;
+
+    // Update HUD
+    $('#hudTrial').textContent = trialNo;
+    if (t.isPractice) {
+      $('#hudBlock').textContent = '练习';
+      state.blockLabel = '练习';
+    }
+    $('#hudProgress').style.width = (state.currentIdx / state.trials.length * 100) + '%';
+
+    // Update running accuracy
+    const completed = state.trials.slice(0, state.currentIdx).filter(tr => !tr.isPractice);
+    if (completed.length > 0) {
+      const totalCorrect = completed.reduce((s, tr) => s + (tr.correctCount || 0), 0);
+      const totalPos = completed.reduce((s, tr) => s + (tr.condition === 'whole' ? 12 : 4), 0);
+      $('#hudScore').textContent = Math.round(totalCorrect / totalPos * 100) + '%';
+    }
+
+    // 1. Show fixation
+    taskStatus.textContent = '请注视 "+"';
+    fixationEl.style.display = 'block';
+    state.stimulusOnsetTs = 0;
+
+    const stimDuration = t.isPractice ? CONFIG.PRACTICE_STIMULUS_MS : CONFIG.STIMULUS_DURATION_MS;
+
+    setTimeout(() => {
+      // 2. Show stimulus
+      fixationEl.style.display = 'none';
+      taskStatus.textContent = '';
+      renderStimulus(t.letters);
+      stimulusGrid.style.display = 'grid';
+      state.stimulusOnsetTs = Date.now();
+
+      state.events.push({
+        trial: trialNo,
+        event_type: 'stimulus_onset',
+        t_ms_since_start: state.stimulusOnsetTs - state.expStartTs,
+      });
+
+      setTimeout(() => {
+        // 3. Hide stimulus, show blank
+        stimulusGrid.style.display = 'none';
+        stimulusGrid.innerHTML = '';
+
+        const delayMs = t.condition === 'partial' ? t.delayMs : 0;
+        const cueAndResponse = () => {
+          if (t.condition === 'partial') {
+            playCueTone(t.cuedRow);
+            state.events.push({
+              trial: trialNo,
+              event_type: 'cue_onset',
+              delay_ms: t.delayMs,
+              cued_row: t.cuedRow,
+              t_ms_since_start: Date.now() - state.expStartTs,
+            });
+
+            setTimeout(() => showPartialResponse(t), CONFIG.CUE_TONE_MS);
+          } else {
+            showWholeResponse(t);
+          }
+        };
+
+        setTimeout(cueAndResponse, delayMs);
+
+      }, stimDuration);
+
+    }, CONFIG.FIXATION_MS);
+  }
+
+  function renderStimulus(letters) {
+    stimulusGrid.innerHTML = '';
+    for (let r = 0; r < CONFIG.MATRIX_ROWS; r++) {
+      for (let c = 0; c < CONFIG.MATRIX_COLS; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'stimulus-cell';
+        cell.textContent = letters[r * CONFIG.MATRIX_COLS + c];
+        stimulusGrid.appendChild(cell);
+      }
+    }
+  }
+
+  /* =====================================================
+     RESPONSE
+     ===================================================== */
+  function buildResponseGrid(t, editableRows) {
+    responseGrid.innerHTML = '';
+    const inputs = [];
+    for (let r = 0; r < CONFIG.MATRIX_ROWS; r++) {
+      for (let c = 0; c < CONFIG.MATRIX_COLS; c++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'resp-cell';
+
+        if (editableRows.includes(r)) {
+          wrapper.classList.add('row-cued');
+        } else {
+          wrapper.classList.add('row-dimmed');
+        }
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 1;
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('inputmode', 'text');
+        input.setAttribute('autocapitalize', 'characters');
+        input.dataset.row = r;
+        input.dataset.col = c;
+
+        if (!editableRows.includes(r)) {
+          input.disabled = true;
+          input.placeholder = '·';
+        }
+
+        input.addEventListener('input', (e) => {
+          const val = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+          e.target.value = val;
+          if (val.length === 1) {
+            // Move to next editable input in the same row
+            const nextInput = findNextInput(input);
+            if (nextInput) nextInput.focus();
+          }
+          updateSubmitState(t);
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && input.value === '') {
+            const prevInput = findPrevInput(input);
+            if (prevInput) { prevInput.focus(); prevInput.select(); }
+          }
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (allFilled(t)) submitResponse(t);
+          }
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = findNextInput(input);
+            if (next) next.focus();
+          }
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = findPrevInput(input);
+            if (prev) prev.focus();
+          }
+        });
+
+        wrapper.appendChild(input);
+        responseGrid.appendChild(wrapper);
+        inputs.push(input);
+      }
+    }
+    return inputs;
+  }
+
+  function findNextInput(current) {
+    const row = parseInt(current.dataset.row);
+    const col = parseInt(current.dataset.col);
+    const nextCol = col + 1;
+    if (nextCol < CONFIG.MATRIX_COLS) {
+      return responseGrid.querySelector(`input[data-row="${row}"][data-col="${nextCol}"]:not([disabled])`);
+    }
+    return null;
+  }
+
+  function findPrevInput(current) {
+    const row = parseInt(current.dataset.row);
+    const col = parseInt(current.dataset.col);
+    const prevCol = col - 1;
+    if (prevCol >= 0) {
+      return responseGrid.querySelector(`input[data-row="${row}"][data-col="${prevCol}"]:not([disabled])`);
+    }
+    return null;
+  }
+
+  function getAllInputs() {
+    return responseGrid.querySelectorAll('input:not([disabled])');
+  }
+
+  function allFilled(t) {
+    const inputs = getAllInputs();
+    return Array.from(inputs).every(inp => inp.value.trim().length === 1);
+  }
+
+  function updateSubmitState(t) {
+    submitBtn.disabled = !allFilled(t);
+  }
+
+  function showPartialResponse(t) {
+    taskStatus.textContent = '请输入提示音对应行的 4 个字母';
+    responseHint.style.display = 'block';
+
+    const rowNames = ['第一行（上）', '第二行（中）', '第三行（下）'];
+    cueIndicator.innerHTML = '提示：<strong>' + rowNames[t.cuedRow] + '</strong>';
+    responseArea.style.display = 'block';
+
+    buildResponseGrid(t, [t.cuedRow]);
+    submitBtn.style.display = 'inline-flex';
+    submitBtn.disabled = true;
+
+    // Focus first editable input
+    const firstInput = responseGrid.querySelector('input:not([disabled])');
+    if (firstInput) firstInput.focus();
+  }
+
+  function showWholeResponse(t) {
+    taskStatus.textContent = '请输入您记得的所有字母（位置不限）';
+    responseHint.style.display = 'block';
+
+    cueIndicator.innerHTML = '<strong>整体报告</strong> — 无提示音，请报告全部 12 个字母';
+    responseArea.style.display = 'block';
+
+    buildResponseGrid(t, [0, 1, 2]);
+    submitBtn.style.display = 'inline-flex';
+    submitBtn.disabled = true;
+
+    const firstInput = responseGrid.querySelector('input:not([disabled])');
+    if (firstInput) firstInput.focus();
+  }
+
+  /* =====================================================
+     SUBMIT & SCORE
+     ===================================================== */
+  submitBtn.addEventListener('click', () => {
+    if (state.locked) return;
+    const t = state.trials[state.currentIdx];
+    submitResponse(t);
+  });
+
+  function submitResponse(t) {
+    if (state.locked) return;
+    state.locked = true;
+
+    const inputs = getAllInputs();
+    const responseLetters = Array.from(inputs).map(inp => inp.value.trim().toUpperCase() || '');
+    const responseTs = Date.now();
+    const rtMs = state.stimulusOnsetTs ? responseTs - state.stimulusOnsetTs : 0;
+
+    // Score: check against target letters
+    let correctCount = 0;
+    const targetLetters = [];
+    const resultFlags = []; // 'correct' | 'wrong' | 'missed'
+
+    if (t.condition === 'partial') {
+      // Only check the cued row
+      for (let c = 0; c < CONFIG.MATRIX_COLS; c++) {
+        const target = t.letters[t.cuedRow * CONFIG.MATRIX_COLS + c];
+        targetLetters.push(target);
+        const resp = responseLetters[c] || '';
+        if (resp === target) {
+          correctCount++;
+          resultFlags.push('correct');
+        } else if (resp === '') {
+          resultFlags.push('missed');
+        } else {
+          resultFlags.push('wrong');
+        }
+      }
+    } else {
+      // Whole report: check all 12 positions
+      for (let i = 0; i < 12; i++) {
+        const target = t.letters[i];
+        targetLetters.push(target);
+        const resp = responseLetters[i] || '';
+        if (resp === target) {
+          correctCount++;
+          resultFlags.push('correct');
+        } else if (resp === '') {
+          resultFlags.push('missed');
+        } else {
+          resultFlags.push('wrong');
+        }
+      }
+    }
+
+    const totalPositions = t.condition === 'partial' ? 4 : 12;
+
+    // Store trial data
+    t.response = responseLetters.join('');
+    t.targetRow = targetLetters.join('');
+    t.correctCount = correctCount;
+    t.blockAssigned = state.isPractice ? 'P' : (t.condition === 'whole' ? 'W' : String(state.block));
+    t.totalPositions = totalPositions;
+    t.accuracy = correctCount / totalPositions;
+    t.rtMs = rtMs;
+    t.rtMsSinceStart = responseTs - state.expStartTs;
+    t.trialDurationMs = responseTs - state.trialStartTs;
+    t.isoTimestamp = new Date(state.trialStartTs).toISOString();
+
+    // Show feedback on inputs
+    showInputFeedback(resultFlags);
+
+    // Show feedback banner
+    const acc = t.accuracy;
+    let fbClass = 'low', fbText = correctCount + '/' + totalPositions;
+    if (acc >= 0.75) { fbClass = 'good'; }
+    else if (acc >= 0.4) { fbClass = 'ok'; }
+
+    feedbackBanner.textContent = fbText;
+    feedbackBanner.className = 'feedback-banner ' + fbClass;
+    feedbackBanner.style.display = 'block';
+
+    // Sound
+    if (acc >= 0.75) playCorrect();
+    else if (acc < 0.25) playWrong();
+
+    submitBtn.style.display = 'none';
+    taskStatus.textContent = '';
+    responseHint.style.display = 'none';
+
+    setTimeout(() => advanceTrial(), CONFIG.FEEDBACK_MS);
+  }
+
+  function showInputFeedback(flags) {
+    const inputs = getAllInputs();
+    inputs.forEach((inp, i) => {
+      inp.classList.add(flags[i] || 'missed');
+      inp.disabled = true;
+    });
+  }
+
+  function advanceTrial() {
+    state.currentIdx++;
+    const t = state.trials[state.currentIdx];
+
+    // Check block transitions
+    if (t && !t.isPractice && state.isPractice) {
+      // Practice just ended
+      state.isPractice = false;
+      state.block = 1;
+      state.blockLabel = '正式实验';
+      showPracticeDone();
+      return;
+    }
+
+    if (t && !t.isPractice && t.condition !== state.trials[state.currentIdx - 1]?.condition) {
+      // Condition changed (partial → whole)
+      state.block = 3;
+      state.blockLabel = '整体报告';
+      showBlockBreak('接下来是<strong>整体报告</strong>阶段。<br/>没有提示音，请尽量回忆全部 12 个字母并填入格子中。');
+      return;
+    }
+
+    // Mid-experiment break (after 50 partial trials)
+    if (!state.isPractice && state.currentIdx === CONFIG.PRACTICE_TRIALS + 50) {
+      state.block = 2;
+      state.blockLabel = '局部报告（下）';
+      const completed = state.trials.filter(tr => !tr.isPractice && tr.condition === 'partial').filter(tr => tr.correctCount !== undefined);
+      const acc = completed.length > 0
+        ? Math.round(completed.reduce((s, tr) => s + tr.accuracy, 0) / completed.length * 100)
+        : '—';
+      $('#breakMsg').textContent = '您已完成局部报告第一阶段。请稍作休息，准备好后继续。';
+      $('#breakStats').innerHTML = '当前局部报告正确率：<strong>' + acc + '%</strong>';
+      showPage('break-page');
+      return;
+    }
+
+    if (state.currentIdx >= state.trials.length) {
+      finishExperiment();
+      return;
+    }
+
+    $('#hudBlock').textContent = state.blockLabel;
+    setTimeout(() => runTrial(), CONFIG.ITI_MS);
+  }
+
+  function showPracticeDone() {
+    const practiceTrials = state.trials.filter(tr => tr.isPractice && tr.correctCount !== undefined);
+    const acc = practiceTrials.length > 0
+      ? Math.round(practiceTrials.reduce((s, tr) => s + tr.accuracy, 0) / practiceTrials.length * 100)
+      : '—';
+    $('#practiceStats').innerHTML = '练习正确率：<strong>' + acc + '%</strong> · 完成 ' + practiceTrials.length + ' 个试次';
+    showPage('practice-done-page');
+  }
+
+  function showBlockBreak(msg) {
+    $('#breakMsg').innerHTML = msg;
+    $('#breakStats').textContent = '';
+    showPage('break-page');
+  }
+
+  /* =====================================================
+     BLOCK TRANSITIONS
+     ===================================================== */
+  $('#toNextBlockBtn').addEventListener('click', () => {
+    showPage('task-page');
+    setTimeout(() => runTrial(), 300);
+  });
+
+  $('#redoPracticeBtn').addEventListener('click', () => {
+    // Regenerate practice only
+    const formalTrials = state.trials.filter(tr => !tr.isPractice);
+    const newPractice = [];
+    for (let i = 0; i < CONFIG.PRACTICE_TRIALS; i++) {
+      const delay = CONFIG.CUE_DELAYS[i % CONFIG.CUE_DELAYS.length];
+      newPractice.push({
+        condition: 'partial',
+        delayMs: delay,
+        cuedRow: i % 3,
+        letters: pickN(CONFIG.CONSONANTS, 12),
+        isPractice: true,
+      });
+    }
+    shuffle(newPractice);
+    state.trials = [...newPractice, ...formalTrials];
+    state.currentIdx = 0;
+    state.isPractice = true;
+    state.blockLabel = '练习';
+    $('#hudBlock').textContent = '练习';
+    $('#hudTotal').textContent = state.trials.length;
+    showPage('task-page');
+    setTimeout(() => runTrial(), 300);
+  });
+
+  $('#toFormalBtn').addEventListener('click', () => {
+    state.isPractice = false;
+    state.block = 1;
+    state.blockLabel = '局部报告（上）';
+    $('#hudBlock').textContent = state.blockLabel;
+    showPage('task-page');
+    setTimeout(() => runTrial(), 300);
+  });
+
+  /* =====================================================
+     KEYBOARD
+     ===================================================== */
+  document.addEventListener('keydown', (e) => {
+    if (e.key && e.key.toLowerCase() === 'm' && !e.target.matches('input,textarea')) {
+      e.preventDefault();
+      setSoundEnabled(!soundEnabled);
+    }
+  });
+
+  /* =====================================================
+     RESULTS
+     ===================================================== */
+  function finishExperiment() {
+    showPage('results-page');
+    renderResults();
+    uploadToHub();
+  }
+
+  function renderResults() {
+    const formal = state.trials.filter(tr => !tr.isPractice && tr.correctCount !== undefined);
+    const partial = formal.filter(tr => tr.condition === 'partial');
+    const whole = formal.filter(tr => tr.condition === 'whole');
+
+    // Overall accuracy
+    const totalCorrect = formal.reduce((s, tr) => s + tr.correctCount, 0);
+    const totalPos = formal.reduce((s, tr) => s + tr.totalPositions, 0);
+    const overallAcc = totalPos > 0 ? Math.round(totalCorrect / totalPos * 100) : 0;
+    $('#finalOverall').textContent = overallAcc + '%';
+
+    // Whole report accuracy
+    const wholeCorrect = whole.reduce((s, tr) => s + tr.correctCount, 0);
+    const wholePos = whole.reduce((s, tr) => s + tr.totalPositions, 0);
+    const wholeAcc = wholePos > 0 ? Math.round(wholeCorrect / wholePos * 100) : 0;
+    $('#wholeReportAcc').textContent = wholeCorrect + '/' + wholePos + ' = ' + wholeAcc + '%';
+
+    // Chart: by delay
+    const chartEl = $('#resultsChart');
+    chartEl.innerHTML = '';
+
+    const delays = [...CONFIG.CUE_DELAYS];
+    delays.forEach(delay => {
+      const condTrials = partial.filter(tr => tr.delayMs === delay);
+      const c = condTrials.reduce((s, tr) => s + tr.correctCount, 0);
+      const p = condTrials.reduce((s, tr) => s + tr.totalPositions, 0);
+      const acc = p > 0 ? c / p : 0;
+
+      const group = document.createElement('div');
+      group.className = 'chart-bar-group';
+      group.innerHTML =
+        '<div class="chart-bar-wrap"><div class="chart-bar" style="height:' + (acc * 160 + 4) + 'px;"></div></div>' +
+        '<div class="chart-value">' + Math.round(acc * 100) + '%</div>' +
+        '<div class="chart-label">' + delay + ' ms</div>';
+      chartEl.appendChild(group);
+    });
+
+    // Whole report bar
+    const wGroup = document.createElement('div');
+    wGroup.className = 'chart-bar-group';
+    const wAcc = wholePos > 0 ? wholeCorrect / wholePos : 0;
+    wGroup.innerHTML =
+      '<div class="chart-bar-wrap"><div class="chart-bar whole" style="height:' + (wAcc * 160 + 4) + 'px;"></div></div>' +
+      '<div class="chart-value">' + Math.round(wAcc * 100) + '%</div>' +
+      '<div class="chart-label">整体报告</div>';
+    chartEl.appendChild(wGroup);
+
+    // Summary table
+    const tbody = $('#summaryBody');
+    tbody.innerHTML = '';
+
+    delays.forEach(delay => {
+      const condTrials = partial.filter(tr => tr.delayMs === delay);
+      const c = condTrials.reduce((s, tr) => s + tr.correctCount, 0);
+      const p = condTrials.reduce((s, tr) => s + tr.totalPositions, 0);
+      const meanRt = condTrials.length > 0
+        ? Math.round(condTrials.reduce((s, tr) => s + tr.rtMs, 0) / condTrials.length)
+        : 0;
+      tbody.innerHTML += '<tr>' +
+        '<td>局部报告</td>' +
+        '<td>' + delay + ' ms</td>' +
+        '<td>' + condTrials.length + '</td>' +
+        '<td>' + (c / (condTrials.length || 1)).toFixed(2) + ' / 4</td>' +
+        '<td>' + (p > 0 ? Math.round(c / p * 100) : 0) + '%</td>' +
+        '<td>' + meanRt + ' ms</td>' +
+        '</tr>';
+    });
+
+    // Whole report row
+    tbody.innerHTML += '<tr style="border-top:2px solid var(--ink);">' +
+      '<td><strong>整体报告</strong></td>' +
+      '<td>—</td>' +
+      '<td>' + whole.length + '</td>' +
+      '<td>' + (wholeCorrect / (whole.length || 1)).toFixed(2) + ' / 12</td>' +
+      '<td>' + wholeAcc + '%</td>' +
+      '<td>' + (whole.length > 0 ? Math.round(whole.reduce((s, tr) => s + tr.rtMs, 0) / whole.length) : 0) + ' ms</td>' +
+      '</tr>';
+  }
+
+  /* =====================================================
+     DATA HUB
+     ===================================================== */
+  function buildSummary() {
+    const formal = state.trials.filter(tr => !tr.isPractice && tr.correctCount !== undefined);
+    const partial = formal.filter(tr => tr.condition === 'partial');
+    const whole = formal.filter(tr => tr.condition === 'whole');
+    const pc = partial.reduce((s, tr) => s + tr.correctCount, 0);
+    const pp = partial.reduce((s, tr) => s + tr.totalPositions, 0);
+    const wc = whole.reduce((s, tr) => s + tr.correctCount, 0);
+    const wp = whole.reduce((s, tr) => s + tr.totalPositions, 0);
+
+    const byDelay = {};
+    CONFIG.CUE_DELAYS.forEach(d => {
+      const td = partial.filter(tr => tr.delayMs === d);
+      const c = td.reduce((s, tr) => s + tr.correctCount, 0);
+      const p = td.reduce((s, tr) => s + tr.totalPositions, 0);
+      byDelay['delay_' + d + 'ms_acc'] = p > 0 ? +(c / p).toFixed(3) : 0;
+    });
+
+    return {
+      partial_overall_accuracy: pp > 0 ? +(pc / pp).toFixed(3) : 0,
+      whole_report_accuracy: wp > 0 ? +(wc / wp).toFixed(3) : 0,
+      partial_trials_completed: partial.length,
+      whole_trials_completed: whole.length,
+      ...byDelay,
+    };
+  }
+
+  async function uploadToHub() {
+    const url = CONFIG.COLLECTOR_URL;
+    const projectId = CONFIG.COLLECTOR_PROJECT_ID;
+    if (!url || !projectId) return;
+
+    const payload = {
+      participant_id: state.participantId,
+      participant_label: '',
+      participant_type: 'id',
+      demographics: state.demographics,
+      started_at: state.expStartTs ? new Date(state.expStartTs).toISOString() : '',
+      completed_at: new Date().toISOString(),
+      project_name: CONFIG.PROJECT_NAME || '',
+      paradigm: CONFIG.PARADIGM || '',
+      config: CONFIG,
+      summary: buildSummary(),
+      trials: state.trials.filter(tr => tr.correctCount !== undefined),
+      events: state.events,
+      user_agent: navigator.userAgent,
+    };
+
+    try {
+      const endpoint = url.replace(/\/$/, '') + '/api/submit/' + projectId;
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) console.warn('Hub upload failed (HTTP ' + resp.status + ')');
+    } catch (e) {
+      console.warn('Hub upload failed (network), use local CSV export');
+    }
+  }
+
+  /* =====================================================
+     CSV EXPORT
+     ===================================================== */
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function nowStamp() {
+    const d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate())
+      + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  }
+  function sanitizeForFilename(s) {
+    return String(s).replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 32) || 'anon';
+  }
+  function escapeCSV(v) {
+    if (v === null || v === undefined) return '';
+    const s = String(v);
+    if (/[,"\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  $('#exportBtn').addEventListener('click', () => {
+    const rows = [];
+    const completed = state.trials.filter(tr => tr.correctCount !== undefined);
+
+    // Main data
+    rows.push([
+      'participant_id', 'trial', 'block', 'is_practice', 'condition',
+      'delay_ms', 'cued_row', 'stimulus', 'target_row', 'response',
+      'correct_count', 'total_positions', 'accuracy', 'rt_ms',
+      'rt_ms_since_start', 'trial_duration_ms', 'iso_timestamp'
+    ]);
+    completed.forEach(t => {
+      rows.push([
+        state.participantId,
+        state.trials.indexOf(t) + 1,
+        t.blockAssigned || '',
+        t.isPractice ? 1 : 0,
+        t.condition,
+        t.delayMs,
+        t.condition === 'partial' ? t.cuedRow : '',
+        t.letters.join(''),
+        t.targetRow || '',
+        t.response || '',
+        t.correctCount,
+        t.totalPositions,
+        t.accuracy.toFixed(3),
+        t.rtMs,
+        t.rtMsSinceStart,
+        t.trialDurationMs,
+        t.isoTimestamp || ''
+      ]);
+    });
+
+    // Demographics
+    rows.push([]);
+    rows.push(['# DEMOGRAPHICS · 人口学信息']);
+    rows.push(['age', state.demographics.age]);
+    rows.push(['gender', state.demographics.gender]);
+    rows.push(['education', state.demographics.education]);
+
+    // Summary by condition
+    rows.push([]);
+    rows.push(['# SUMMARY · 汇总（按延迟条件）']);
+    rows.push(['condition', 'delay_ms', 'n', 'mean_correct', 'mean_accuracy', 'mean_rt_ms']);
+
+    const formal = completed.filter(tr => !tr.isPractice);
+    const partial = formal.filter(tr => tr.condition === 'partial');
+    const whole = formal.filter(tr => tr.condition === 'whole');
+
+    CONFIG.CUE_DELAYS.forEach(delay => {
+      const d = partial.filter(tr => tr.delayMs === delay);
+      if (d.length === 0) return;
+      const mc = d.reduce((s, tr) => s + tr.correctCount, 0) / d.length;
+      const ma = d.reduce((s, tr) => s + tr.accuracy, 0) / d.length;
+      const mrt = Math.round(d.reduce((s, tr) => s + tr.rtMs, 0) / d.length);
+      rows.push(['partial', delay, d.length, mc.toFixed(2), ma.toFixed(3), mrt]);
+    });
+
+    if (whole.length > 0) {
+      const mc = whole.reduce((s, tr) => s + tr.correctCount, 0) / whole.length;
+      const ma = whole.reduce((s, tr) => s + tr.accuracy, 0) / whole.length;
+      const mrt = Math.round(whole.reduce((s, tr) => s + tr.rtMs, 0) / whole.length);
+      rows.push(['whole', '', whole.length, mc.toFixed(2), ma.toFixed(3), mrt]);
+    }
+
+    // Overall
+    rows.push([]);
+    rows.push(['# OVERALL · 总体']);
+    rows.push(['experiment_start_iso', new Date(state.expStartTs).toISOString()]);
+    rows.push(['experiment_end_iso', new Date().toISOString()]);
+    rows.push(['participant_id', state.participantId]);
+    rows.push(['total_trials_completed', completed.length]);
+    const summary = buildSummary();
+    Object.entries(summary).forEach(([k, v]) => rows.push([k, v]));
+
+    // Events
+    if (state.events.length > 0) {
+      rows.push([]);
+      rows.push(['# RAW EVENTS · 原子记录']);
+      rows.push(['trial', 'event_type', 't_ms_since_start', 'extra']);
+      state.events.forEach(e => {
+        rows.push([e.trial, e.event_type, e.t_ms_since_start, JSON.stringify(e)]);
+      });
+    }
+
+    const csv = rows.map(r => r.map(escapeCSV).join(',')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'SperlingPartialReport_' + sanitizeForFilename(state.participantId) + '_' + nowStamp() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  });
+
+  /* =====================================================
+     RESTART
+     ===================================================== */
+  $('#restartBtn').addEventListener('click', () => {
+    if (!confirm('确定要重新开始？数据将被清空（请先导出 CSV）。')) return;
+    state.participantId = '';
+    state.demographics = { age: '', gender: '', education: '' };
+    state.trials = [];
+    state.events = [];
+    state.currentIdx = 0;
+    state.block = 0;
+    state.isPractice = false;
+    $('#participantInput').value = '';
+    $('#ageInput').value = '';
+    $('#genderSelect').value = '';
+    $('#eduSelect').value = '';
+    showPage('welcome-page');
+  });
+
+  /* =====================================================
+     INIT
+     ===================================================== */
+  const primeAudio = () => { if (soundEnabled) ensureAudio(); };
+  document.addEventListener('click', primeAudio, { once: false });
+  document.addEventListener('keydown', primeAudio, { once: false });
+
+  setTimeout(() => $('#participantInput').focus(), 300);
+})();
+</script>
+</body>
+</html>
